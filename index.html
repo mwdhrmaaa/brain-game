@@ -13,7 +13,30 @@
             <p class="subtitle">Click numbers in sequence from 1 to 25</p>
         </header>
 
+        <div class="game-settings">
+            <div class="setting-group">
+                <label>Mode:</label>
+                <div class="mode-buttons">
+                    <button class="mode-btn active" data-mode="easy">Easy</button>
+                    <button class="mode-btn" data-mode="hard">Hard</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label>Timer:</label>
+                <div class="timer-buttons">
+                    <button class="timer-btn" data-time="20">20s</button>
+                    <button class="timer-btn active" data-time="30">30s</button>
+                    <button class="timer-btn" data-time="45">45s</button>
+                    <button class="timer-btn" data-time="60">60s</button>
+                </div>
+            </div>
+        </div>
+
         <div class="game-info">
+            <div class="info-item">
+                <span class="label">Timer:</span>
+                <span class="value timer-display" id="timerDisplay">30</span>
+            </div>
             <div class="info-item">
                 <span class="label">Next Number:</span>
                 <span class="value" id="currentNumber">1</span>
@@ -35,6 +58,11 @@
         <div class="completion-message" id="completionMessage">
             <h2>🎉 Congratulations!</h2>
             <p>You completed the game!</p>
+        </div>
+
+        <div class="game-over-message" id="gameOverMessage">
+            <h2>⏰ Time's Up!</h2>
+            <p>Try again with more time or faster clicks!</p>
         </div>
     </div>
 
