@@ -37,6 +37,22 @@ const completionMessage = document.getElementById('completionMessage');
 const gameOverMessage = document.getElementById('gameOverMessage');
 const modeButtons = document.querySelectorAll('.mode-btn');
 const timerButtons = document.querySelectorAll('.timer-btn');
+const darkModeToggle = document.getElementById('darkModeToggle');
+
+// Dark mode initialization
+function initDarkMode() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+}
+
+// Toggle dark mode
+function toggleDarkMode() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+}
 
 // Initialize game
 function initGame() {
@@ -219,6 +235,7 @@ timerButtons.forEach(btn => {
 
 // Event listeners
 refreshBtn.addEventListener('click', initGame);
+darkModeToggle.addEventListener('click', toggleDarkMode);
 
 // Click messages to hide
 completionMessage.addEventListener('click', () => {
@@ -230,4 +247,5 @@ gameOverMessage.addEventListener('click', () => {
 });
 
 // Initialize on page load
+initDarkMode();
 initGame();
