@@ -21,19 +21,33 @@ const gridConfigurations = [
 let currentNumber = 1;
 let currentGrid = [];
 let correctClicks = 0;
+let gameMode = 'easy'; // 'easy' or 'hard'
+let timerDuration = 30; // in seconds
+let timeRemaining = 30;
+let timerInterval = null;
+let gameActive = false;
 
 // DOM elements
 const gridContainer = document.getElementById('gridContainer');
 const currentNumberDisplay = document.getElementById('currentNumber');
 const progressDisplay = document.getElementById('progress');
+const timerDisplay = document.getElementById('timerDisplay');
 const refreshBtn = document.getElementById('refreshBtn');
 const completionMessage = document.getElementById('completionMessage');
+const gameOverMessage = document.getElementById('gameOverMessage');
+const modeButtons = document.querySelectorAll('.mode-btn');
+const timerButtons = document.querySelectorAll('.timer-btn');
 
 // Initialize game
 function initGame() {
+    // Stop existing timer
+    stopTimer();
+    
     // Reset game state
     currentNumber = 1;
     correctClicks = 0;
+    timeRemaining = timerDuration;
+    gameActive = true;
     
     // Select random configuration
     const randomIndex = Math.floor(Math.random() * gridConfigurations.length);
@@ -45,8 +59,12 @@ function initGame() {
     // Update display
     updateDisplay();
     
-    // Hide completion message
+    // Hide messages
     completionMessage.classList.remove('show');
+    gameOverMessage.classList.remove('show');
+    
+    // Start timer
+    startTimer();
 }
 
 // Render grid
@@ -67,15 +85,23 @@ function renderGrid() {
 
 // Handle cell click
 function handleCellClick(cell, number) {
+    if (!gameActive) return;
+    
     // Check if already clicked
-    if (cell.classList.contains('correct')) {
+    if (cell.classList.contains('correct') || cell.classList.contains('clicked-hard')) {
         return;
     }
     
     // Check if correct sequence
     if (number === currentNumber) {
-        // Add green circle effect
-        cell.classList.add('correct');
+        // Apply mode-specific visual feedback
+        if (gameMode === 'easy') {
+            // Easy mode: show green circle
+            cell.classList.add('correct');
+        } else {
+            // Hard mode: NO visual change, just disable pointer events
+            cell.classList.add('clicked-hard');
+        }
         
         // Increment
         currentNumber++;
@@ -86,9 +112,11 @@ function handleCellClick(cell, number) {
         
         // Check completion
         if (correctClicks === 25) {
+            gameActive = false;
+            stopTimer();
             setTimeout(() => {
                 showCompletionMessage();
-            }, 500);
+            }, 300);
         }
     } else {
         // Add shake animation for incorrect click
@@ -97,6 +125,40 @@ function handleCellClick(cell, number) {
             cell.classList.remove('incorrect-shake');
         }, 500);
     }
+}
+
+// Timer functions
+function startTimer() {
+    updateTimerDisplay();
+    
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        // Warning when less than 10 seconds
+        if (timeRemaining <= 10) {
+            timerDisplay.classList.add('warning');
+        }
+        
+        // Game over when time runs out
+        if (timeRemaining <= 0) {
+            gameActive = false;
+            stopTimer();
+            showGameOverMessage();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    timerDisplay.classList.remove('warning');
+}
+
+function updateTimerDisplay() {
+    timerDisplay.textContent = timeRemaining;
 }
 
 // Update display
@@ -115,12 +177,56 @@ function showCompletionMessage() {
     }, 3000);
 }
 
+// Show game over message
+function showGameOverMessage() {
+    gameOverMessage.classList.add('show');
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        gameOverMessage.classList.remove('show');
+    }, 3000);
+}
+
+// Mode selection handlers
+modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Update active button
+        modeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Update game mode
+        gameMode = btn.dataset.mode;
+        
+        // Restart game with new mode
+        initGame();
+    });
+});
+
+// Timer selection handlers
+timerButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Update active button
+        timerButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Update timer duration
+        timerDuration = parseInt(btn.dataset.time);
+        
+        // Restart game with new timer
+        initGame();
+    });
+});
+
 // Event listeners
 refreshBtn.addEventListener('click', initGame);
 
-// Click completion message to hide
+// Click messages to hide
 completionMessage.addEventListener('click', () => {
     completionMessage.classList.remove('show');
+});
+
+gameOverMessage.addEventListener('click', () => {
+    gameOverMessage.classList.remove('show');
 });
 
 // Initialize on page load
